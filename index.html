@@ -24,7 +24,6 @@
       </div>
       <nav aria-label="Help and appearance">
         <button data-dialog="shortcuts" aria-label="Keyboard shortcuts"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
-        <button data-dialog="guide" aria-label="Guide"><i data-icon="book"></i><span>Guide</span></button>
         <span class="separator"></span>
         <button id="theme" class="icon" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-icon="moon"></i></button>
       </nav>
@@ -160,8 +159,8 @@
     </section>
   </div>
 
-  <dialog id="help">
-    <div class="panel-title"><h2></h2><button class="icon" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+  <dialog id="help" aria-labelledby="shortcuts-title">
+    <div class="panel-title"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button class="icon" aria-label="Close dialog"><i data-icon="close"></i></button></div>
     <div id="shortcuts" class="help-content" hidden>
       <p>Run or pause <kbd>Space</kbd></p>
       <p>Step forward <kbd>→</kbd></p>
@@ -173,30 +172,6 @@
       <p>Next stage <kbd>→</kbd></p>
       <p>Previous stage <kbd>←</kbd></p>
       <p>Leave comparison <kbd>Esc</kbd></p>
-    </div>
-    <div id="compiler-guide" class="help-content" hidden>
-      <h3>Follow a compilation</h3>
-      <p>Choose an example and CPU. Follow the stages from C tokens through the syntax tree and LLVM intermediate representation (IR) to the bytes of a function. Hover over tokens or tree nodes to find their C line. Select a tree branch to collapse it.</p>
-      <h3>Experiment with optimization</h3>
-      <p>The presets run LLVM’s default IR pipelines and matching backend levels. Choose Custom to toggle individual passes in a fixed order with backend optimization disabled. In Optimize, inspect the full result or step through passes that changed the displayed IR. The − and + marks indicate removed and added lines.</p>
-      <p>Try Array vectorization at -O1 and -O2 in Compare. Look for vector operations and compare instruction counts with byte counts. These are static measurements. They do not measure execution time.</p>
-      <h3>Where the output comes from</h3>
-      <p>Clang and LLVM generated these snapshots offline from the built-in examples. The browser never compiles drafts or executes code. The Simulator uses separate hand-written teaching traces and retains its state.</p>
-      <p>The tree omits built-in declarations. IR shows the function without module metadata or attribute groups. Machine IR shows the instruction body without memory annotations. Object bytes are shown before linking.</p>
-    </div>
-    <div id="guide" class="help-content" hidden>
-      <h3>Trace an instruction</h3>
-      <p>Choose an example in the C Source panel and hover over the C, assembly, machine code or memory bytes. A triangle marks the next instruction. Use the menu in the Machine Code panel to switch between hexadecimal and binary.</p>
-      <h3>Run one CPU</h3>
-      <p>The simulator opens with x86-64 selected. Changing the architecture in the CPU panel resets the current example. Playback starts only when you press Run or Step.</p>
-      <p>Step advances one instruction. Run repeats at the selected speed. Back undoes a step, including memory writes. The progress indicator counts completed instructions, including each pass through a loop.</p>
-      <h3>Inspect the CPU</h3>
-      <p>The diagram highlights the next instruction. Follow the dark arrows from fetch and decode to the highlighted unit. The ALU handles arithmetic and logic, while Load / Store moves data to and from memory. Hover over a block for details. Both targets use the same simplified diagram.</p>
-      <p>RIP or PC points into code at 0x1000. Data starts at 0x2000, with RBP or X29 set up as a scratch pointer. Bytes are in memory order, least significant first for multi-byte values. A return ends the trace.</p>
-      <h3>Try the examples</h3>
-      <p>In Conditions, follow the jump past the else block. In Loops, watch the sign and zero flags. Input / output sends characters to a simulated port at 0x2000. SIMD adds four 32-bit lanes at once. Switch Memory to Data to see the inputs and results.</p>
-      <h3>Edit safely</h3>
-      <p>Only the supplied examples have precomputed traces. Editing C pauses the simulation. Restore the example to continue. Your drafts stay in this tab until reload. No code is compiled or executed.</p>
     </div>
   </dialog>
 </body>

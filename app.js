@@ -8,7 +8,6 @@ const paths = {
   right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
   binary: '<path d="M5 4h2v6m-2 0h4m6 4h2v6m-2 0h4"/><rect x="14" y="4" width="5" height="6" rx="1"/><rect x="5" y="14" width="5" height="6" rx="1"/>',
   keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/>',
-  book: '<path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/>',
   moon: '<path d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
@@ -400,15 +399,12 @@ $('#theme').onclick = () => {
   $('#theme').setAttribute('aria-pressed', dark);
 };
 const help = $('#help');
-$$('[data-dialog]').forEach(button => button.onclick = () => {
+$('[data-dialog="shortcuts"]').onclick = () => {
   if (timer) { stop(); render(); }
-  const guide = button.dataset.dialog === 'guide';
-  const compiler = !$('#compiler').hidden;
-  const content = compiler ? (guide ? 'compiler-guide' : 'compiler-keys') : button.dataset.dialog;
-  $$('.help-content').forEach(el => el.hidden = el.id !== content);
-  $('h2', help).textContent = guide ? (compiler ? 'Compiler guide' : 'Simulator guide') : 'Keyboard shortcuts';
+  $('#shortcuts').hidden = $('#simulator').hidden;
+  $('#compiler-keys').hidden = $('#compiler').hidden;
   help.showModal();
-});
+};
 $('button', help).onclick = () => help.close();
 help.onclick = e => { if (e.target === help) help.close(); };
 document.onkeydown = e => {
