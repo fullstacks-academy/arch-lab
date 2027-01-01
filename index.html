@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArchLab — Architecture Simulator</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="examples.js"></script>
+  <script defer src="trace.js"></script>
+  <script defer src="chip.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="brand"><img src="logo.svg" alt="" width="34" height="34">ArchLab</div>
+      <span class="byline">Architecture Simulator</span>
+      <nav aria-label="Help and appearance">
+        <button data-dialog="shortcuts" aria-label="Keyboard shortcuts"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
+        <button data-dialog="guide" aria-label="Guide"><i data-icon="book"></i><span>Guide</span></button>
+        <span class="separator"></span>
+        <button id="theme" class="icon" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-icon="moon"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="simulator">
+      <div class="grid listings">
+        <section id="source" class="panel">
+          <div class="panel-title">
+            <h2><i data-icon="code"></i>C Source</h2>
+            <div class="menu-wrap">
+              <button id="example" aria-haspopup="true" aria-controls="examples" aria-expanded="false" title="Choose an example"><span></span><i data-icon="down"></i></button>
+              <div class="menu" id="examples" hidden></div>
+            </div>
+            <div class="tools"></div>
+          </div>
+          <div class="editor">
+            <div id="paint" aria-hidden="true"></div>
+            <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="C source editor"></textarea>
+          </div>
+          <div id="draft" hidden>Custom code is for editing only.<button id="restore">Restore example</button></div>
+        </section>
+        <section id="assembly" class="panel asm">
+          <div class="panel-title">
+            <h2><i data-icon="cpu"></i><span></span><small></small></h2>
+            <div class="tools"></div>
+          </div>
+          <div class="scroll">
+            <div class="asm-head instruction">
+              <span>Address</span><span>Assembly</span>
+            </div>
+            <div class="instructions"></div>
+          </div>
+        </section>
+        <section id="machine" class="panel">
+          <div class="panel-title">
+            <h2><i data-icon="binary"></i>Machine Code</h2>
+            <label class="picker">
+              <select id="format" aria-label="Machine code format">
+                <option value="hex">Hex</option>
+                <option value="binary">Binary</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+            <div class="tools"></div>
+          </div>
+          <div class="scroll">
+            <div class="asm-head instruction">
+              <span>Address</span><span>Instruction bytes</span>
+            </div>
+            <div class="instructions"></div>
+          </div>
+        </section>
+      </div>
+      <div class="grid hardware">
+        <section class="panel cpu">
+          <div class="panel-title">
+            <h2><i data-icon="chip"></i>CPU</h2>
+            <label class="picker">
+              <select id="arch" aria-label="Architecture">
+                <option value="x86">x86-64</option>
+                <option value="arm">ARM64</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+          <div id="diagram"></div>
+          <div id="readout"></div>
+        </section>
+        <section class="panel registers">
+          <div class="panel-title">
+            <h2><i data-icon="registers"></i>Registers</h2>
+            <label class="picker"><select id="base" aria-label="Register format"><option value="16">Hex</option><option value="10">Dec</option><option value="2">Bin</option></select><i data-icon="down"></i></label>
+          </div>
+          <div id="registers"></div>
+        </section>
+        <section class="panel memory">
+          <div class="panel-title">
+            <h2><i data-icon="memory"></i>Memory</h2>
+            <label class="picker"><select id="region" aria-label="Memory region"><option value="code">Code</option><option value="data">Data</option></select><i data-icon="down"></i></label>
+          </div>
+          <div id="memory"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div class="bottom-bar">
+    <section class="toolbar wrap" aria-label="Simulation controls">
+      <span id="state" role="status">Ready</span>
+      <div class="transport">
+        <button class="icon" id="reset" title="Reset (R)" aria-label="Reset"><i data-icon="reset"></i></button>
+        <button class="icon" id="back" title="Previous instruction (←)" aria-label="Previous instruction"><i data-icon="back"></i></button>
+        <button id="run" class="control primary" title="Run or pause (Space)"></button>
+        <button class="control" id="step" title="Next instruction (→)"><i data-icon="next"></i>Step</button>
+        <span class="separator"></span>
+        <div class="menu-wrap">
+          <button id="speed" title="Playback speed" aria-label="Playback speed" aria-haspopup="true" aria-expanded="false"><span>1×</span><i data-icon="down"></i></button>
+          <div class="menu compact" id="speeds" hidden></div>
+        </div>
+      </div>
+      <span id="progress"></span>
+    </section>
+  </div>
+
+  <dialog id="help">
+    <div class="panel-title"><h2></h2><button class="icon" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+    <div id="shortcuts" class="help-content" hidden>
+      <p>Run or pause <kbd>Space</kbd></p>
+      <p>Step forward <kbd>→</kbd></p>
+      <p>Step backward <kbd>←</kbd></p>
+      <p>Reset simulation <kbd>R</kbd></p>
+      <p>Close menu, expanded view or editor focus <kbd>Esc</kbd></p>
+    </div>
+    <div id="guide" class="help-content" hidden>
+      <h3>Trace an instruction</h3>
+      <p>Choose an example in the C Source panel and hover over the C, assembly, machine code or memory bytes. A triangle marks the next instruction. Use the menu in the Machine Code panel to switch between hexadecimal and binary.</p>
+      <h3>Run one CPU</h3>
+      <p>The simulator opens with x86-64 selected. Changing the architecture in the CPU panel resets the current example. Playback starts only when you press Run or Step.</p>
+      <p>Step advances one instruction. Run repeats at the selected speed. Back undoes a step, including memory writes. The progress indicator counts completed instructions, including each pass through a loop.</p>
+      <h3>Inspect the CPU</h3>
+      <p>RIP or PC points into code at 0x1000. Data starts at 0x2000, with RBP or X29 set up as a scratch pointer. Bytes are in memory order, least significant first for multi-byte values. A return ends the trace.</p>
+      <h3>Try the examples</h3>
+      <p>In Conditions, follow the jump past the else block. In Loops, watch the sign and zero flags. Input / output sends characters to a simulated port at 0x2000. SIMD adds four 32-bit lanes at once. Switch Memory to Data to see the inputs and results.</p>
+      <h3>Edit safely</h3>
+      <p>Only the supplied examples have precomputed traces. Editing C pauses the simulation. Restore the example to continue. Your drafts stay in this tab until reload. No code is compiled or executed.</p>
+    </div>
+  </dialog>
+</body>
+</html>
