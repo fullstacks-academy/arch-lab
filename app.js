@@ -1,6 +1,11 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const paths = {
+  activity: '<path d="M2 12h5l3-9 4.5 18 3-9H22"/>',
+  network: '<rect x="3" y="9" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 12h3V6h3m-3 6v6h3"/>',
+  compare: '<rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/>',
+  left: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
   binary: '<path d="M5 4h2v6m-2 0h4m6 4h2v6m-2 0h4"/><rect x="14" y="4" width="5" height="6" rx="1"/><rect x="5" y="14" width="5" height="6" rx="1"/>',
   keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15h8"/>',
   book: '<path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/>',
@@ -397,14 +402,17 @@ $('#theme').onclick = () => {
 const help = $('#help');
 $$('[data-dialog]').forEach(button => button.onclick = () => {
   if (timer) { stop(); render(); }
-  $$('.help-content').forEach(el => el.hidden = el.id !== button.dataset.dialog);
-  $('h2', help).textContent = button.dataset.dialog === 'guide' ? 'Simulator guide' : 'Keyboard shortcuts';
+  const guide = button.dataset.dialog === 'guide';
+  const compiler = !$('#compiler').hidden;
+  const content = compiler ? (guide ? 'compiler-guide' : 'compiler-keys') : button.dataset.dialog;
+  $$('.help-content').forEach(el => el.hidden = el.id !== content);
+  $('h2', help).textContent = guide ? (compiler ? 'Compiler guide' : 'Simulator guide') : 'Keyboard shortcuts';
   help.showModal();
 });
 $('button', help).onclick = () => help.close();
 help.onclick = e => { if (e.target === help) help.close(); };
 document.onkeydown = e => {
-  if (help.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if ($('#simulator').hidden || help.open || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') {
     closeMenus();
     collapse();

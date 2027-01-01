@@ -168,3 +168,6 @@ int main() {
     ]
   }
 ];
+
+// The offline LLVM snapshot generator reads the same built-in examples.
+if (typeof module !== 'undefined') module.exports = lessons;

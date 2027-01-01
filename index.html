@@ -6,16 +6,22 @@
   <title>ArchLab — Architecture Simulator</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="compiler.css">
   <script defer src="examples.js"></script>
   <script defer src="trace.js"></script>
   <script defer src="chip.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="compiler-data.js"></script>
+  <script defer src="compiler.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
       <div class="brand"><img src="logo.svg" alt="" width="34" height="34">ArchLab</div>
-      <span class="byline">Architecture Simulator</span>
+      <div class="views" role="navigation" aria-label="ArchLab views">
+        <a href="#simulate" aria-current="page"><i data-icon="cpu"></i>Simulator</a>
+        <a href="#compile"><i data-icon="network"></i>Compiler</a>
+      </div>
       <nav aria-label="Help and appearance">
         <button data-dialog="shortcuts" aria-label="Keyboard shortcuts"><i data-icon="keyboard"></i><span>Shortcuts</span></button>
         <button data-dialog="guide" aria-label="Guide"><i data-icon="book"></i><span>Guide</span></button>
@@ -105,6 +111,28 @@
         </section>
       </div>
     </div>
+    <section id="compiler" aria-label="Compiler explorer" hidden>
+      <div class="settings">
+        <label>Example <span class="picker"><select id="program"></select><i data-icon="down"></i></span></label>
+        <label>Target <span class="picker"><select id="target">
+          <option value="x86">x86-64</option><option value="arm">ARM64</option>
+        </select><i data-icon="down"></i></span></label>
+        <div class="pipeline-choice">Pipeline <div id="levels" role="group" aria-label="Optimization pipeline"></div></div>
+        <button id="compare" class="control" aria-pressed="false"><i data-icon="compare"></i>Compare</button>
+      </div>
+      <div id="custom-passes" hidden>
+        <strong>Pass order</strong>
+        <div id="pass-list"></div>
+        <span>Backend at -O0</span>
+      </div>
+      <div id="stages" class="panel" aria-label="Compilation stages"></div>
+      <section id="comparison" class="panel" hidden></section>
+      <div class="stage-info">
+        <div><h1 id="stage-title"></h1><p id="description"></p></div>
+        <div id="stage-tools"></div>
+      </div>
+      <div id="outputs"></div>
+    </section>
   </main>
   <div class="bottom-bar">
     <section class="toolbar wrap" aria-label="Simulation controls">
@@ -122,6 +150,14 @@
       </div>
       <span id="progress"></span>
     </section>
+    <section id="compile-bar" class="toolbar wrap" aria-label="Compiler controls" hidden>
+      <span id="llvm-version"></span>
+      <div class="transport">
+        <button id="previous-stage" class="control"><i data-icon="left"></i>Previous</button>
+        <button id="next-stage" class="control primary">Next stage<i data-icon="right"></i></button>
+      </div>
+      <span id="stage-position"></span>
+    </section>
   </div>
 
   <dialog id="help">
@@ -132,6 +168,21 @@
       <p>Step backward <kbd>←</kbd></p>
       <p>Reset simulation <kbd>R</kbd></p>
       <p>Close menu, expanded view or editor focus <kbd>Esc</kbd></p>
+    </div>
+    <div id="compiler-keys" class="help-content" hidden>
+      <p>Next stage <kbd>→</kbd></p>
+      <p>Previous stage <kbd>←</kbd></p>
+      <p>Leave comparison <kbd>Esc</kbd></p>
+    </div>
+    <div id="compiler-guide" class="help-content" hidden>
+      <h3>Follow a compilation</h3>
+      <p>Choose an example and CPU. Follow the stages from C tokens through the syntax tree and LLVM intermediate representation (IR) to the bytes of a function. Hover over tokens or tree nodes to find their C line. Select a tree branch to collapse it.</p>
+      <h3>Experiment with optimization</h3>
+      <p>The presets run LLVM’s default IR pipelines and matching backend levels. Choose Custom to toggle individual passes in a fixed order with backend optimization disabled. In Optimize, inspect the full result or step through passes that changed the displayed IR. The − and + marks indicate removed and added lines.</p>
+      <p>Try Array vectorization at -O1 and -O2 in Compare. Look for vector operations and compare instruction counts with byte counts. These are static measurements. They do not measure execution time.</p>
+      <h3>Where the output comes from</h3>
+      <p>Clang and LLVM generated these snapshots offline from the built-in examples. The browser never compiles drafts or executes code. The Simulator uses separate hand-written teaching traces and retains its state.</p>
+      <p>The tree omits built-in declarations. IR shows the function without module metadata or attribute groups. Machine IR shows the instruction body without memory annotations. Object bytes are shown before linking.</p>
     </div>
     <div id="guide" class="help-content" hidden>
       <h3>Trace an instruction</h3>
