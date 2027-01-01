@@ -36,7 +36,7 @@ svg.down {width:14px;height:14px;stroke-width:2}
 .masthead .wrap,.brand,nav,.toolbar,.transport,#state,.panel-title,h2,.tools,#progress,#readout {display:flex;align-items:center}
 .masthead .wrap {height:clamp(64px,8vh,80px)}
 .brand {font-size:24px;font-weight:690;letter-spacing:-1.25px;gap:10px}
-.dark .brand img,.dark #diagram svg {filter:invert(1)}
+.dark .brand img {filter:invert(1)}
 nav {margin-left:auto;gap:9px;color:var(--mid)}
 nav button {font-size:13px}
 nav #theme {margin-right:-7px;color:var(--ink)}
@@ -121,10 +121,16 @@ h2 small {letter-spacing:.35px;font:500 10.5px Mono,monospace;color:var(--mid);b
 .hardware {margin-top:var(--gap)}
 .hardware .panel {min-height:calc(var(--head) + 7 * var(--row) + 33px)}
 #diagram {flex:1;position:relative;overflow:hidden;background:radial-gradient(var(--line) .74px, transparent .95px) center/13px 13px}
-#diagram svg {transform:translateY(-3%) scale(1.09);width:100%;height:100%;position:absolute;inset:0;overflow:visible}
-.pulse {stroke-dasharray:12 110;stroke-dashoffset:15}
-.tick .pulse {animation:pulse .72s ease-in-out}
-@keyframes pulse {to {stroke-dashoffset:-106}}
+#diagram svg {width:100%;height:100%;position:absolute;inset:0}
+.cpu-wire {stroke:var(--light);stroke-width:1.15;fill:none}
+.cpu-wire.conducting {stroke:var(--ink);stroke-width:1.6}
+.cpu-wire .packet {stroke-width:3.5;stroke-dasharray:13 110;stroke-dashoffset:14;animation:transfer .25s ease-in-out var(--delay)}
+@keyframes transfer {to {stroke-dashoffset:-104}}
+.cpu-unit {fill:var(--paper);stroke:var(--mid);stroke-width:1.2}
+.cpu-unit text {fill:var(--ink);stroke:none;font:590 13px Geist,sans-serif;letter-spacing:-.25px}
+.cpu-unit .unit-value {fill:var(--mid);font:500 12px Mono,monospace}
+.cpu-unit.selected-unit {stroke:var(--ink);fill:var(--ink)}
+.cpu-unit.selected-unit text {fill:var(--paper)}
 #readout {border-top:1px solid var(--rule);height:44px;font:450 13px Mono,monospace;gap:12px;padding:0 var(--pad);letter-spacing:-.25px}
 #readout span {white-space:nowrap;color:var(--muted);font-size:12px}
 #readout span:last-child {margin-left:auto}

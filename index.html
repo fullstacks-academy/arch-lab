@@ -191,6 +191,7 @@
       <p>The simulator opens with x86-64 selected. Changing the architecture in the CPU panel resets the current example. Playback starts only when you press Run or Step.</p>
       <p>Step advances one instruction. Run repeats at the selected speed. Back undoes a step, including memory writes. The progress indicator counts completed instructions, including each pass through a loop.</p>
       <h3>Inspect the CPU</h3>
+      <p>The diagram highlights the next instruction. Follow the dark arrows from fetch and decode to the highlighted unit. The ALU handles arithmetic and logic, while Load / Store moves data to and from memory. Hover over a block for details. Both targets use the same simplified diagram.</p>
       <p>RIP or PC points into code at 0x1000. Data starts at 0x2000, with RBP or X29 set up as a scratch pointer. Bytes are in memory order, least significant first for multi-byte values. A return ends the trace.</p>
       <h3>Try the examples</h3>
       <p>In Conditions, follow the jump past the else block. In Loops, watch the sign and zero flags. Input / output sends characters to a simulated port at 0x2000. SIMD adds four 32-bit lanes at once. Switch Memory to Data to see the inputs and results.</p>

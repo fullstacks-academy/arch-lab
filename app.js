@@ -36,6 +36,7 @@ const editor = $('#editor');
 const paint = $('#paint');
 const drafts = lessons.map(l => l.source);
 let selected = 0, arch, trace, position = 0, speed = 1, timer = null;
+let diagramFrame;
 const lesson = () => lessons[selected];
 const frame = () => trace.frames[position];
 const finished = () => position === trace.count;
@@ -47,7 +48,6 @@ format.onchange = () => {
   showCurrent();
 };
 $$('[data-icon]').forEach(node => node.outerHTML = icon(node.dataset.icon));
-$('#diagram').innerHTML = processorGraphic();
 
 function instructionRow(row, content) {
   const op = row.assembly.split(' ')[0];
@@ -179,6 +179,11 @@ function render() {
   const pc = cpu.next ? address(0x1000 + cpu.next.offset) : 'End';
   const readout = cpu.next ? `<span>Next</span>${cpu.next.assembly}<span>${pc}</span>` : `<span>Return value</span>${cpu.registers.RAX ?? cpu.registers.X0}<span>Complete</span>`;
   $('#readout').innerHTML = lesson().io ? `<span>Output</span>${JSON.stringify(cpu.output)}<span>${pc}</span>` : readout;
+  // Pausing or editing should not replay the data transfer.
+  if (diagramFrame !== cpu) {
+    $('#diagram').innerHTML = processorGraphic(cpu, arch);
+    diagramFrame = cpu;
+  }
   renderMemory(cpu);
   renderRegisters(cpu);
   showCurrent();
@@ -192,10 +197,6 @@ function advance() {
   if (finished() || editing()) return;
   position++;
   if (finished()) stop();
-  const diagram = $('#diagram');
-  diagram.classList.remove('tick');
-  void diagram.offsetWidth;
-  diagram.classList.add('tick');
   render();
 }
 function toggleRun() {
@@ -210,7 +211,6 @@ function toggleRun() {
 function reset() {
   stop();
   position = 0;
-  $('#diagram').classList.remove('tick');
   render();
 }
 function load(index) {
